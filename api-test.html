@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .api-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .response { margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 3px; font-family: monospace; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Personal Finance App - API Test Dashboard</h1>
+        
+        <div class="api-section">
+            <h3>Backend Health Check (Node.js/Express)</h3>
+            <button onclick="testBackendHealth()">Test Backend Health</button>
+            <div id="backend-health-result" class="response"></div>
+        </div>
+
+        <div class="api-section">
+            <h3>ML Backend Health Check (FastAPI)</h3>
+            <button onclick="testMLHealth()">Test ML Backend Health</button>
+            <div id="ml-health-result" class="response"></div>
+        </div>
+
+        <div class="api-section">
+            <h3>Test Registration API</h3>
+            <button onclick="testRegistration()">Test User Registration</button>
+            <div id="registration-result" class="response"></div>
+        </div>
+
+        <div class="api-section">
+            <h3>Application Status</h3>
+            <div id="app-status">
+                ✅ Frontend: <a href="http://localhost:3000" target="_blank">http://localhost:3000</a><br>
+                ⏳ Backend: <span id="backend-status">Testing...</span><br>
+                ⏳ ML Backend: <span id="ml-status">Not started</span><br>
+                ❌ MongoDB: Not connected (expected)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function testBackendHealth() {
+            const resultDiv = document.getElementById('backend-health-result');
+            const statusSpan = document.getElementById('backend-status');
+            
+            try {
+                const response = await fetch('http://localhost:5000/health');
+                const data = await response.json();
+                
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.parentElement.className = 'api-section success';
+                statusSpan.textContent = '✅ Running on port 5000';
+            } catch (error) {
+                resultDiv.textContent = 'Error: ' + error.message;
+                resultDiv.parentElement.className = 'api-section error';
+                statusSpan.textContent = '❌ Not responding';
+            }
+        }
+
+        async function testMLHealth() {
+            const resultDiv = document.getElementById('ml-health-result');
+            const statusSpan = document.getElementById('ml-status');
+            
+            try {
+                const response = await fetch('http://localhost:8000/health');
+                const data = await response.json();
+                
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.parentElement.className = 'api-section success';
+                statusSpan.textContent = '✅ Running on port 8000';
+            } catch (error) {
+                resultDiv.textContent = 'Error: ' + error.message;
+                resultDiv.parentElement.className = 'api-section error';
+                statusSpan.textContent = '❌ Not running';
+            }
+        }
+
+        async function testRegistration() {
+            const resultDiv = document.getElementById('registration-result');
+            
+            const testUser = {
+                name: 'Test User',
+                email: 'test@example.com',
+                password: 'password123',
+                age: 25,
+                dependents: 0,
+                monthlyIncome: 50000,
+                investmentExperience: 'Beginner'
+            };
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testUser)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.textContent = 'Registration successful!\n' + JSON.stringify(data, null, 2);
+                    resultDiv.parentElement.className = 'api-section success';
+                } else {
+                    resultDiv.textContent = 'Registration failed:\n' + JSON.stringify(data, null, 2);
+                    resultDiv.parentElement.className = 'api-section error';
+                }
+            } catch (error) {
+                resultDiv.textContent = 'Error: ' + error.message;
+                resultDiv.parentElement.className = 'api-section error';
+            }
+        }
+
+        // Auto-test backend on page load
+        window.onload = function() {
+            testBackendHealth();
+        };
+    </script>
+</body>
+</html>
